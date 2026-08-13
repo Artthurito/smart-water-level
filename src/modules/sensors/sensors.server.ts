@@ -52,8 +52,8 @@ export async function insertSensor(
   userId: string,
   input: {
     name: string;
-    location?: string | null;
-    description?: string | null;
+    location?: string | null | undefined;
+    description?: string | null | undefined;
     mountHeightCm: number;
     floodThresholdMm: number;
     isActive: boolean;
@@ -88,12 +88,12 @@ export async function updateSensor(
   input: {
     id: string;
     name: string;
-    location?: string | null;
-    description?: string | null;
+    location?: string | null | undefined;
+    description?: string | null | undefined;
     mountHeightCm: number;
     floodThresholdMm: number;
     isActive: boolean;
-    apiKey?: string | null;
+    apiKey?: string | null | undefined;
   },
 ): Promise<SensorDTO> {
   const patch: Database["public"]["Tables"]["sensors"]["Update"] = {
