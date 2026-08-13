@@ -34,7 +34,7 @@ export function useSensorMutations() {
   };
 
   const createMutation = useMutation({
-    mutationFn: (data: Parameters<typeof create>[0]["data"]) => create({ data }),
+    mutationFn: (data: CreateSensorInput) => create({ data }),
     onSuccess: () => {
       toast.success("Sensor cadastrado");
       invalidate();
@@ -43,7 +43,8 @@ export function useSensorMutations() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: Parameters<typeof update>[0]["data"]) => update({ data }),
+    mutationFn: (data: UpdateSensorInput) => update({ data }),
+
     onSuccess: () => {
       toast.success("Sensor atualizado");
       invalidate();
