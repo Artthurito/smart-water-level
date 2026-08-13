@@ -9,7 +9,7 @@ import {
   provisionPrimarySensor,
   removeSensor,
 } from "./sensors.service";
-import type { SensorDTO } from "./sensors.schemas";
+import type { CreateSensorInput, SensorDTO, UpdateSensorInput } from "./sensors.schemas";
 
 export const sensorsQueryKey = ["sensors"] as const;
 

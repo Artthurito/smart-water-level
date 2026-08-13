@@ -39,3 +39,6 @@ export interface SensorDTO {
   createdAt: string;
   updatedAt: string;
 }
+
+export type CreateSensorInput = z.input<typeof createSensorSchema>;
+export type UpdateSensorInput = z.input<typeof updateSensorSchema>;
