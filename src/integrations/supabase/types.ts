@@ -14,7 +14,113 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      readings: {
+        Row: {
+          created_at: string
+          distance_cm: number | null
+          id: string
+          rainfall_mm: number
+          recorded_at: string
+          sensor_id: string
+          status: string
+          water_level_mm: number
+        }
+        Insert: {
+          created_at?: string
+          distance_cm?: number | null
+          id?: string
+          rainfall_mm?: number
+          recorded_at?: string
+          sensor_id: string
+          status?: string
+          water_level_mm?: number
+        }
+        Update: {
+          created_at?: string
+          distance_cm?: number | null
+          id?: string
+          rainfall_mm?: number
+          recorded_at?: string
+          sensor_id?: string
+          status?: string
+          water_level_mm?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "readings_sensor_id_fkey"
+            columns: ["sensor_id"]
+            isOneToOne: false
+            referencedRelation: "sensors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sensors: {
+        Row: {
+          api_key_hash: string
+          api_key_hint: string
+          created_at: string
+          description: string | null
+          flood_threshold_mm: number
+          id: string
+          is_active: boolean
+          location: string | null
+          mount_height_cm: number
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key_hash: string
+          api_key_hint?: string
+          created_at?: string
+          description?: string | null
+          flood_threshold_mm?: number
+          id?: string
+          is_active?: boolean
+          location?: string | null
+          mount_height_cm?: number
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key_hash?: string
+          api_key_hint?: string
+          created_at?: string
+          description?: string | null
+          flood_threshold_mm?: number
+          id?: string
+          is_active?: boolean
+          location?: string | null
+          mount_height_cm?: number
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
