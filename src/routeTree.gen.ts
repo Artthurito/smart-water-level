@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedSensoresRouteImport } from './routes/_authenticated/sensores'
 import { Route as ApiPublicReadingsRouteImport } from './routes/api/public/readings'
 
 const IndexRoute = IndexRouteImport.update({
@@ -34,6 +35,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSensoresRoute = AuthenticatedSensoresRouteImport.update({
+  id: '/sensores',
+  path: '/sensores',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiPublicReadingsRoute = ApiPublicReadingsRouteImport.update({
   id: '/api/public/readings',
   path: '/api/public/readings',
@@ -44,12 +50,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/sensores': typeof AuthenticatedSensoresRoute
   '/api/public/readings': typeof ApiPublicReadingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/sensores': typeof AuthenticatedSensoresRoute
   '/api/public/readings': typeof ApiPublicReadingsRoute
 }
 export interface FileRoutesById {
@@ -58,19 +66,21 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/sensores': typeof AuthenticatedSensoresRoute
   '/api/public/readings': typeof ApiPublicReadingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/api/public/readings'
+  fullPaths: '/' | '/auth' | '/dashboard' | '/sensores' | '/api/public/readings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/api/public/readings'
+  to: '/' | '/auth' | '/dashboard' | '/sensores' | '/api/public/readings'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/dashboard'
+    | '/_authenticated/sensores'
     | '/api/public/readings'
   fileRoutesById: FileRoutesById
 }
@@ -111,6 +121,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/sensores': {
+      id: '/_authenticated/sensores'
+      path: '/sensores'
+      fullPath: '/sensores'
+      preLoaderRoute: typeof AuthenticatedSensoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/readings': {
       id: '/api/public/readings'
       path: '/api/public/readings'
@@ -123,10 +140,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedSensoresRoute: typeof AuthenticatedSensoresRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedSensoresRoute: AuthenticatedSensoresRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
