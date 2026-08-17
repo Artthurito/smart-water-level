@@ -39,31 +39,40 @@ export type Database = {
         Row: {
           created_at: string
           distance_cm: number | null
+          external_entry_id: number | null
           id: string
           rainfall_mm: number
           recorded_at: string
           sensor_id: string
+          source: string
           status: string
+          temperature_c: number | null
           water_level_mm: number
         }
         Insert: {
           created_at?: string
           distance_cm?: number | null
+          external_entry_id?: number | null
           id?: string
           rainfall_mm?: number
           recorded_at?: string
           sensor_id: string
+          source?: string
           status?: string
+          temperature_c?: number | null
           water_level_mm?: number
         }
         Update: {
           created_at?: string
           distance_cm?: number | null
+          external_entry_id?: number | null
           id?: string
           rainfall_mm?: number
           recorded_at?: string
           sensor_id?: string
+          source?: string
           status?: string
+          temperature_c?: number | null
           water_level_mm?: number
         }
         Relationships: [
@@ -88,6 +97,12 @@ export type Database = {
           location: string | null
           mount_height_cm: number
           name: string
+          thingspeak_channel_id: string | null
+          thingspeak_distance_field: number
+          thingspeak_last_entry_id: number | null
+          thingspeak_rainfall_field: number | null
+          thingspeak_read_key: string | null
+          thingspeak_temperature_field: number | null
           updated_at: string
           user_id: string
         }
@@ -102,6 +117,12 @@ export type Database = {
           location?: string | null
           mount_height_cm?: number
           name: string
+          thingspeak_channel_id?: string | null
+          thingspeak_distance_field?: number
+          thingspeak_last_entry_id?: number | null
+          thingspeak_rainfall_field?: number | null
+          thingspeak_read_key?: string | null
+          thingspeak_temperature_field?: number | null
           updated_at?: string
           user_id: string
         }
@@ -116,6 +137,12 @@ export type Database = {
           location?: string | null
           mount_height_cm?: number
           name?: string
+          thingspeak_channel_id?: string | null
+          thingspeak_distance_field?: number
+          thingspeak_last_entry_id?: number | null
+          thingspeak_rainfall_field?: number | null
+          thingspeak_read_key?: string | null
+          thingspeak_temperature_field?: number | null
           updated_at?: string
           user_id?: string
         }
