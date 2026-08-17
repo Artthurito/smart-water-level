@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { KeyRound, Pencil, Plus, Trash2, Zap } from "lucide-react";
+import { KeyRound, Pencil, Plus, RefreshCw, Trash2, Zap } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSensorMutations, useSensors } from "@/modules/sensors/sensors.controller";
 import type { SensorDTO } from "@/modules/sensors/sensors.schemas";
+import { useThingSpeakSync } from "@/modules/thingspeak/thingspeak.controller";
 
 export const Route = createFileRoute("/_authenticated/sensores")({
   head: () => ({
@@ -64,6 +65,11 @@ interface FormState {
   floodThresholdMm: string;
   isActive: boolean;
   apiKey: string;
+  thingspeakChannelId: string;
+  thingspeakReadKey: string;
+  thingspeakDistanceField: string;
+  thingspeakTemperatureField: string;
+  thingspeakRainfallField: string;
 }
 
 const emptyForm: FormState = {
@@ -74,11 +80,17 @@ const emptyForm: FormState = {
   floodThresholdMm: "200",
   isActive: true,
   apiKey: "",
+  thingspeakChannelId: "",
+  thingspeakReadKey: "",
+  thingspeakDistanceField: "1",
+  thingspeakTemperatureField: "2",
+  thingspeakRainfallField: "",
 };
 
 function SensorsPage() {
   const sensors = useSensors();
   const { createMutation, updateMutation, deleteMutation, provisionMutation } = useSensorMutations();
+  const thingspeakSync = useThingSpeakSync();
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<SensorDTO | null>(null);
@@ -104,6 +116,15 @@ function SensorsPage() {
       floodThresholdMm: String(sensor.floodThresholdMm),
       isActive: sensor.isActive,
       apiKey: "",
+      thingspeakChannelId: sensor.thingspeakChannelId ?? "",
+      thingspeakReadKey: "",
+      thingspeakDistanceField: String(sensor.thingspeakDistanceField),
+      thingspeakTemperatureField: sensor.thingspeakTemperatureField
+        ? String(sensor.thingspeakTemperatureField)
+        : "",
+      thingspeakRainfallField: sensor.thingspeakRainfallField
+        ? String(sensor.thingspeakRainfallField)
+        : "",
     });
     setOpen(true);
   }
@@ -117,6 +138,15 @@ function SensorsPage() {
       mountHeightCm: Number(form.mountHeightCm),
       floodThresholdMm: Number(form.floodThresholdMm),
       isActive: form.isActive,
+      thingspeakChannelId: form.thingspeakChannelId.trim() || null,
+      thingspeakReadKey: form.thingspeakReadKey.trim() || null,
+      thingspeakDistanceField: Number(form.thingspeakDistanceField) || 1,
+      thingspeakTemperatureField: form.thingspeakTemperatureField
+        ? Number(form.thingspeakTemperatureField)
+        : null,
+      thingspeakRainfallField: form.thingspeakRainfallField
+        ? Number(form.thingspeakRainfallField)
+        : null,
     };
 
     if (editing) {
@@ -137,6 +167,15 @@ function SensorsPage() {
       subtitle="Gerencie os dispositivos ESP32 e suas chaves de API"
       actions={
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => thingspeakSync.mutate({})}
+            disabled={thingspeakSync.isPending}
+          >
+            <RefreshCw className={`mr-1 h-4 w-4 ${thingspeakSync.isPending ? "animate-spin" : ""}`} />
+            Sincronizar ThingSpeak
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -287,6 +326,72 @@ function SensorsPage() {
                 placeholder="mínimo 12 caracteres"
                 {...(editing ? {} : { required: true })}
               />
+            </div>
+
+            <div className="space-y-3 rounded-lg border p-3">
+              <div>
+                <p className="text-sm font-medium">Integração ThingSpeak (opcional)</p>
+                <p className="text-xs text-muted-foreground">
+                  Informe o Channel ID e a Read API Key para importar as leituras do canal.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="tsChannel">Channel ID</Label>
+                  <Input
+                    id="tsChannel"
+                    value={form.thingspeakChannelId}
+                    onChange={(e) => set("thingspeakChannelId", e.target.value)}
+                    placeholder="3458306"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="tsKey">
+                    {editing ? "Read API Key (deixe vazio p/ manter)" : "Read API Key"}
+                  </Label>
+                  <Input
+                    id="tsKey"
+                    value={form.thingspeakReadKey}
+                    onChange={(e) => set("thingspeakReadKey", e.target.value)}
+                    placeholder="chave de leitura do canal"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="tsDist">Campo distância</Label>
+                  <Input
+                    id="tsDist"
+                    type="number"
+                    min="1"
+                    max="8"
+                    value={form.thingspeakDistanceField}
+                    onChange={(e) => set("thingspeakDistanceField", e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="tsTemp">Campo temperatura</Label>
+                  <Input
+                    id="tsTemp"
+                    type="number"
+                    min="1"
+                    max="8"
+                    value={form.thingspeakTemperatureField}
+                    onChange={(e) => set("thingspeakTemperatureField", e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="tsRain">Campo chuva</Label>
+                  <Input
+                    id="tsRain"
+                    type="number"
+                    min="1"
+                    max="8"
+                    value={form.thingspeakRainfallField}
+                    onChange={(e) => set("thingspeakRainfallField", e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="space-y-2">

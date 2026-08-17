@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const fieldNumber = z.number().int().min(1).max(8);
+
 export const sensorInputSchema = z.object({
   name: z.string().min(2, "Nome muito curto").max(80),
   location: z.string().max(120).optional().nullable(),
@@ -7,6 +9,12 @@ export const sensorInputSchema = z.object({
   mountHeightCm: z.number().positive("Informe a altura de instalação").max(1000),
   floodThresholdMm: z.number().positive("Informe o limiar de alagamento").max(10000),
   isActive: z.boolean().default(true),
+  /** Integração ThingSpeak (opcional) */
+  thingspeakChannelId: z.string().max(40).optional().nullable(),
+  thingspeakReadKey: z.string().max(120).optional().nullable(),
+  thingspeakDistanceField: fieldNumber.default(1),
+  thingspeakTemperatureField: fieldNumber.optional().nullable(),
+  thingspeakRainfallField: fieldNumber.optional().nullable(),
 });
 
 export type SensorInput = z.infer<typeof sensorInputSchema>;
@@ -24,7 +32,7 @@ export const updateSensorSchema = sensorInputSchema.extend({
 export const sensorIdSchema = z.object({ id: z.string().uuid() });
 
 /**
- * DTO público de sensor — jamais inclui api_key nem api_key_hash.
+ * DTO público de sensor — jamais inclui api_key, api_key_hash nem a read key do ThingSpeak.
  * Apenas uma dica não reversível (4 últimos caracteres) para identificação.
  */
 export interface SensorDTO {
@@ -36,6 +44,11 @@ export interface SensorDTO {
   floodThresholdMm: number;
   isActive: boolean;
   apiKeyHint: string;
+  thingspeakChannelId: string | null;
+  thingspeakHasReadKey: boolean;
+  thingspeakDistanceField: number;
+  thingspeakTemperatureField: number | null;
+  thingspeakRainfallField: number | null;
   createdAt: string;
   updatedAt: string;
 }
