@@ -40,9 +40,7 @@ export function toSensorDTO(row: SensorRow): SensorDTO {
 }
 
 const SAFE_COLUMNS =
-  "id,name,location,description,mount_height_cm,flood_threshold_mm,is_active,api_key_hint," +
-  "thingspeak_channel_id,thingspeak_read_key,thingspeak_distance_field,thingspeak_temperature_field," +
-  "thingspeak_rainfall_field,created_at,updated_at";
+  "id,name,location,description,mount_height_cm,flood_threshold_mm,is_active,api_key_hint,thingspeak_channel_id,thingspeak_read_key,thingspeak_distance_field,thingspeak_temperature_field,thingspeak_rainfall_field,created_at,updated_at";
 
 export interface ThingSpeakConfigInput {
   thingspeakChannelId?: string | null | undefined;
