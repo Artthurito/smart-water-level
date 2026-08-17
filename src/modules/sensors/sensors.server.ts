@@ -29,13 +29,41 @@ export function toSensorDTO(row: SensorRow): SensorDTO {
     floodThresholdMm: Number(row.flood_threshold_mm),
     isActive: row.is_active,
     apiKeyHint: row.api_key_hint,
+    thingspeakChannelId: row.thingspeak_channel_id,
+    thingspeakHasReadKey: Boolean(row.thingspeak_read_key),
+    thingspeakDistanceField: Number(row.thingspeak_distance_field ?? 1),
+    thingspeakTemperatureField: row.thingspeak_temperature_field,
+    thingspeakRainfallField: row.thingspeak_rainfall_field,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
 const SAFE_COLUMNS =
-  "id,name,location,description,mount_height_cm,flood_threshold_mm,is_active,api_key_hint,created_at,updated_at";
+  "id,name,location,description,mount_height_cm,flood_threshold_mm,is_active,api_key_hint," +
+  "thingspeak_channel_id,thingspeak_read_key,thingspeak_distance_field,thingspeak_temperature_field," +
+  "thingspeak_rainfall_field,created_at,updated_at";
+
+export interface ThingSpeakConfigInput {
+  thingspeakChannelId?: string | null | undefined;
+  thingspeakReadKey?: string | null | undefined;
+  thingspeakDistanceField?: number | undefined;
+  thingspeakTemperatureField?: number | null | undefined;
+  thingspeakRainfallField?: number | null | undefined;
+}
+
+function thingspeakPatch(input: ThingSpeakConfigInput, keepKeyWhenEmpty: boolean) {
+  const patch: Database["public"]["Tables"]["sensors"]["Update"] = {
+    thingspeak_channel_id: input.thingspeakChannelId?.trim() || null,
+    thingspeak_distance_field: input.thingspeakDistanceField ?? 1,
+    thingspeak_temperature_field: input.thingspeakTemperatureField ?? null,
+    thingspeak_rainfall_field: input.thingspeakRainfallField ?? null,
+  };
+  const key = input.thingspeakReadKey?.trim();
+  if (key) patch.thingspeak_read_key = key;
+  else if (!keepKeyWhenEmpty) patch.thingspeak_read_key = null;
+  return patch;
+}
 
 export async function listSensorsForUser(supabase: Client, userId: string): Promise<SensorDTO[]> {
   const { data, error } = await supabase
@@ -58,7 +86,7 @@ export async function insertSensor(
     floodThresholdMm: number;
     isActive: boolean;
     apiKey: string;
-  },
+  } & ThingSpeakConfigInput,
 ): Promise<SensorDTO> {
   const { data, error } = await supabase
     .from("sensors")
@@ -72,6 +100,7 @@ export async function insertSensor(
       is_active: input.isActive,
       api_key_hash: await hashApiKey(input.apiKey),
       api_key_hint: apiKeyHint(input.apiKey),
+      ...thingspeakPatch(input, false),
     })
     .select(SAFE_COLUMNS)
     .single();
@@ -94,7 +123,7 @@ export async function updateSensor(
     floodThresholdMm: number;
     isActive: boolean;
     apiKey?: string | null | undefined;
-  },
+  } & ThingSpeakConfigInput,
 ): Promise<SensorDTO> {
   const patch: Database["public"]["Tables"]["sensors"]["Update"] = {
     name: input.name,
@@ -103,6 +132,7 @@ export async function updateSensor(
     mount_height_cm: input.mountHeightCm,
     flood_threshold_mm: input.floodThresholdMm,
     is_active: input.isActive,
+    ...thingspeakPatch(input, true),
   };
 
   if (input.apiKey) {
