@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/infra/supabase/auth-middleware";
 import { dashboardQuerySchema } from "./dashboard.schemas";
 import { buildDashboard } from "./dashboard.server";
 

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/infra/supabase/auth-middleware";
 import { syncThingSpeakSchema } from "./thingspeak.schemas";
 import { syncThingSpeak } from "./thingspeak.server";
 

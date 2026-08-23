@@ -1,11 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database } from "@/infra/supabase/types";
+import { SensorError } from "./sensors.enums";
 import type { SensorDTO } from "./sensors.schemas";
 
 type Client = SupabaseClient<Database>;
 type SensorRow = Database["public"]["Tables"]["sensors"]["Row"];
 
-/** Hash SHA-256 (hex) — usado para armazenar chaves de API de forma não reversível. */
 export async function hashApiKey(apiKey: string): Promise<string> {
   const bytes = new TextEncoder().encode(apiKey.trim());
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -103,7 +103,7 @@ export async function insertSensor(
     .select(SAFE_COLUMNS)
     .single();
   if (error) {
-    if (error.code === "23505") throw new Error("Esta chave de API já está em uso por outro sensor");
+    if (error.code === "23505") throw new Error(SensorError.DUPLICATE_KEY);
     throw new Error(error.message);
   }
   return toSensorDTO(data as SensorRow);
@@ -154,10 +154,9 @@ export async function deleteSensor(supabase: Client, userId: string, id: string)
   if (error) throw new Error(error.message);
 }
 
-/** Cria o "sensor primário" usando a chave definida em SENSOR_API_KEY. */
 export async function createPrimarySensor(supabase: Client, userId: string): Promise<SensorDTO> {
   const apiKey = process.env["SENSOR_API_KEY"];
-  if (!apiKey) throw new Error("SENSOR_API_KEY não configurada no ambiente");
+  if (!apiKey) throw new Error(SensorError.ENV_MISSING);
   return insertSensor(supabase, userId, {
     name: "Sensor primário",
     location: "Ponto de referência",

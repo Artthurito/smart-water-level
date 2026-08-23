@@ -9,7 +9,6 @@ export const sensorInputSchema = z.object({
   mountHeightCm: z.number().positive("Informe a altura de instalação").max(1000),
   floodThresholdMm: z.number().positive("Informe o limiar de alagamento").max(10000),
   isActive: z.boolean().default(true),
-  /** Integração ThingSpeak (opcional) */
   thingspeakChannelId: z.string().max(40).optional().nullable(),
   thingspeakReadKey: z.string().max(120).optional().nullable(),
   thingspeakDistanceField: fieldNumber.default(1),
@@ -25,16 +24,11 @@ export const createSensorSchema = sensorInputSchema.extend({
 
 export const updateSensorSchema = sensorInputSchema.extend({
   id: z.string().uuid(),
-  /** opcional: rotaciona a chave de API */
   apiKey: z.string().min(12).max(200).optional().nullable(),
 });
 
 export const sensorIdSchema = z.object({ id: z.string().uuid() });
 
-/**
- * DTO público de sensor — jamais inclui api_key, api_key_hash nem a read key do ThingSpeak.
- * Apenas uma dica não reversível (4 últimos caracteres) para identificação.
- */
 export interface SensorDTO {
   id: string;
   name: string;

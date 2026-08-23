@@ -1,13 +1,10 @@
 import { classifyWaterLevel, distanceToWaterLevelMm } from "@/enums";
 import { hashApiKey } from "@/modules/sensors/sensors.server";
+import { IngestionError } from "./ingestion.enums";
 import type { ReadingPayload } from "./ingestion.schemas";
 
-/**
- * Registra uma leitura vinda do ESP32.
- * A resposta nunca inclui api_key, hash, ids de usuário ou tokens.
- */
 export async function ingestReading(payload: ReadingPayload) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { supabaseAdmin } = await import("@/infra/supabase/client.server");
 
   const keyHash = await hashApiKey(payload.api_key);
   const { data: sensor, error } = await supabaseAdmin
@@ -17,9 +14,9 @@ export async function ingestReading(payload: ReadingPayload) {
     .maybeSingle();
 
   if (error) throw new Error(error.message);
-  if (!sensor) return { ok: false as const, status: 401, body: { error: "Chave de API inválida" } };
+  if (!sensor) return { ok: false as const, status: 401, body: { error: IngestionError.INVALID_KEY } };
   if (!sensor.is_active)
-    return { ok: false as const, status: 403, body: { error: "Sensor inativo" } };
+    return { ok: false as const, status: 403, body: { error: IngestionError.SENSOR_INACTIVE } };
 
   const mountHeight = Number(sensor.mount_height_cm);
   const waterLevelMm =

@@ -9,21 +9,9 @@ Na construção do projeto, faça uma organização das pastas, ou seja, tente u
 Para o "sensor primário", para captar as primeiras métricas para salvar no site, deixe uma variável SENSOR_API_KEY no .env.
 Sobre a UI, quero que seja possível ter um botão de modo claro e escuro, quero que possua um botão (de 3 linhas que abre ou minimiza o menu lateral)
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://smart-water-level.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c4258102-027f-4039-8122-7b99359cdf89).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
 git clone <this-repository-url>

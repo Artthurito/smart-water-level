@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const syncThingSpeakSchema = z.object({
   sensorId: z.string().uuid().optional().nullable(),
-  /** Quantas entradas buscar no canal (máx. 8000 pelo ThingSpeak). */
   results: z.number().int().min(1).max(8000).default(500),
 });
 

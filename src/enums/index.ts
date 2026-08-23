@@ -1,8 +1,3 @@
-/**
- * ENUMS centrais da aplicação.
- * Compartilhado entre frontend e backend (arquivo isomórfico, sem browser APIs).
- */
-
 export enum WaterStatus {
   DRY = "DRY",
   SLIGHTLY_WET = "SLIGHTLY_WET",
@@ -15,7 +10,6 @@ export const WATER_STATUS_VALUES = Object.values(WaterStatus);
 export interface WaterStatusMeta {
   label: string;
   message: string;
-  /** classe de cor semântica (token do design system) */
   colorVar: string;
   severity: number;
 }
@@ -71,9 +65,6 @@ export const TIME_RANGE_HOURS: Record<TimeRange, number> = {
   [TimeRange.LAST_7D]: 24 * 7,
 };
 
-/**
- * Classifica o nível de água (mm) em relação ao limiar de alagamento do sensor.
- */
 export function classifyWaterLevel(waterLevelMm: number, floodThresholdMm: number): WaterStatus {
   const threshold = floodThresholdMm > 0 ? floodThresholdMm : 300;
   const ratio = waterLevelMm / threshold;
@@ -83,7 +74,6 @@ export function classifyWaterLevel(waterLevelMm: number, floodThresholdMm: numbe
   return WaterStatus.FLOODED;
 }
 
-/** Converte distância medida pelo ultrassônico (cm) em lâmina de água (mm). */
 export function distanceToWaterLevelMm(distanceCm: number, mountHeightCm: number): number {
   const level = (mountHeightCm - distanceCm) * 10;
   return Math.max(0, Math.round(level * 100) / 100);

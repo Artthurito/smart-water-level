@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database } from "@/infra/supabase/types";
 import { classifyWaterLevel, distanceToWaterLevelMm } from "@/enums";
+import { ThingSpeakError } from "./thingspeak.enums";
 import type { SyncSensorResult, SyncThingSpeakResult } from "./thingspeak.schemas";
 
 type Client = SupabaseClient<Database>;
@@ -30,7 +31,7 @@ async function fetchFeeds(
   const response = await fetch(url.toString());
   if (!response.ok) {
     if (response.status === 400 || response.status === 401) {
-      throw new Error("Canal ou chave de leitura do ThingSpeak inválidos");
+      throw new Error(ThingSpeakError.INVALID_CREDENTIALS);
     }
     throw new Error(`ThingSpeak respondeu ${response.status}`);
   }
@@ -52,7 +53,7 @@ async function syncSensor(
   };
 
   if (!sensor.thingspeak_channel_id) {
-    return { ...base, error: "Canal do ThingSpeak não configurado" };
+    return { ...base, error: ThingSpeakError.CHANNEL_NOT_SET };
   }
 
   const feeds = await fetchFeeds(sensor.thingspeak_channel_id, sensor.thingspeak_read_key, results);
@@ -92,7 +93,7 @@ async function syncSensor(
 
   if (rows.length === 0) return base;
 
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { supabaseAdmin } = await import("@/infra/supabase/client.server");
   const { error } = await supabaseAdmin
     .from("readings")
     .upsert(rows, { onConflict: "sensor_id,external_entry_id", ignoreDuplicates: true });
@@ -126,9 +127,7 @@ export async function syncThingSpeak(
 
   const sensors = (data ?? []) as SensorRow[];
   if (sensors.length === 0) {
-    throw new Error(
-      "Nenhum sensor com canal do ThingSpeak configurado. Edite o sensor e informe o Channel ID.",
-    );
+    throw new Error(ThingSpeakError.NO_SENSORS_CONFIGURED);
   }
 
   const outcomes: SyncSensorResult[] = [];

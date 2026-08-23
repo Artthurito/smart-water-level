@@ -16,7 +16,6 @@ export const signUpSchema = credentialsSchema
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
-/** Perfil público — nunca expõe token, hash ou chaves. */
 export interface PublicProfile {
   id: string;
   email: string;

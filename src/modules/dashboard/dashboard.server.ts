@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database } from "@/infra/supabase/types";
 import { TIME_RANGE_HOURS, TimeRange, WATER_STATUS_VALUES, WaterStatus, classifyWaterLevel } from "@/enums";
 import type {
   DashboardData,

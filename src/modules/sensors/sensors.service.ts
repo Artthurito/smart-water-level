@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/infra/supabase/auth-middleware";
 import { createSensorSchema, sensorIdSchema, updateSensorSchema } from "./sensors.schemas";
 import {
   createPrimarySensor,
