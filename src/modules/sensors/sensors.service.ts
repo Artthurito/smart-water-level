@@ -16,17 +16,17 @@ export const listSensors = createServerFn({ method: "GET" })
 
 export const createSensor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => createSensorSchema.parse(data))
+  .validator((data: unknown) => createSensorSchema.parse(data))
   .handler(async ({ data, context }) => insertSensor(context.supabase, context.userId, data));
 
 export const editSensor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => updateSensorSchema.parse(data))
+  .validator((data: unknown) => updateSensorSchema.parse(data))
   .handler(async ({ data, context }) => updateSensor(context.supabase, context.userId, data));
 
 export const removeSensor = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: unknown) => sensorIdSchema.parse(data))
+  .validator((data: unknown) => sensorIdSchema.parse(data))
   .handler(async ({ data, context }) => {
     await deleteSensor(context.supabase, context.userId, data.id);
     return { ok: true };
